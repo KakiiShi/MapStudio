@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAP STUDIO</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <span class="mark"></span>
+      <h1>MAP&nbsp;STUDIO</h1>
+      <span class="ver">v1.2</span>
+    </div>
+    <div class="top-right">
+      <button class="theme-btn" id="theme">方块主题</button>
+      <span id="status" class="chip ghost">状态未知</span>
+      <span class="chip ghost" id="worldCount">—</span>
+    </div>
+  </header>
+
+  <main class="grid">
+
+    <section class="panel controls">
+      <div class="panel-head">
+        <h2>01 / 目标世界</h2>
+        <button class="mini" id="browseBtn">浏览路径</button>
+      </div>
+      <select id="world" class="field"></select>
+      <div class="custom-note" id="worldPath">—</div>
+
+      <div class="panel-head mt">
+        <h2>02 / 拼贴尺寸</h2>
+        <span class="hint" id="tileHint">1 张</span>
+      </div>
+      <div class="gridpick" id="gridpick"></div>
+
+      <div class="custom">
+        <div class="custom-row">
+          <label>宽 <input type="number" id="cols" value="1" min="1" max="8"></label>
+          <span class="times">×</span>
+          <label>高 <input type="number" id="rows" value="1" min="1" max="8"></label>
+          <button id="applySize" class="mini">应用</button>
+        </div>
+      </div>
+
+      <div class="panel-head mt">
+        <h2>03 / 摆放</h2>
+        <span class="hint" id="boxCount">1 个潜影盒</span>
+      </div>
+      <div class="modes">
+        <label class="mode on" id="mwall">
+          <input type="radio" name="orient" value="wall" checked>
+          <b>竖放 · 挂在墙上</b>
+        </label>
+        <label class="mode" id="mfloor">
+          <input type="radio" name="orient" value="floor">
+          <b>横放 · 铺在地面</b>
+        </label>
+      </div>
+
+      <div class="panel-head mt">
+        <h2>04 / 导出</h2>
+      </div>
+      <div class="out-row">
+        <input type="text" id="outPath" class="path-input" placeholder="导出路径">
+        <button class="mini" id="outPick">选择</button>
+      </div>
+      <div class="btn-row">
+        <button class="go half" id="go" disabled><span>潜影盒</span></button>
+        <button class="go half" id="goStruct" disabled><span>结构文件</span></button>
+      </div>
+
+      <div class="panel-head mt">
+        <h2>日志</h2>
+        <span class="hint" id="logHint">—</span>
+      </div>
+      <pre class="log side" id="log">尚未执行。</pre>
+    </section>
+
+    <section class="panel preview">
+      <div class="panel-head">
+        <h2>预览</h2>
+        <span class="hint" id="previewHint">—</span>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="canvas" width="128" height="128"></canvas>
+        <div class="stage-tip" id="stageTip">
+          <span class="drop-icon"></span>
+        </div>
+      </div>
+      <div class="panel-head mt">
+        <h2>信息</h2>
+      </div>
+      <div class="info" id="info">
+        <div><span>输出像素</span><b id="i-px">128 × 128</b></div>
+        <div><span>地图数量</span><b id="i-count">1</b></div>
+        <div><span>素材</span><b id="i-src">—</b></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <span>MAP STUDIO · 基岩版 RGBA 地图写入</span>
+    <span id="footNote">游戏需关闭 · db 自动备份</span>
+  </footer>
+
+</div>
+
+<!-- 路径浏览 -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <b>选择存档目录</b>
+      <button class="mini" id="modalClose">关闭</button>
+    </div>
+    <div class="modal-path" id="modalPath">—</div>
+    <div class="modal-list" id="modalList"></div>
+    <div class="modal-foot">
+      <button class="mini" id="modalUp">上一级</button>
+      <button class="go small" id="modalPick">选这个目录</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="file" accept="image/*" hidden>
+<script src="/app.js"></script>
+</body>
+</html>

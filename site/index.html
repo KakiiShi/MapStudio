@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map Studio — 地图画工具</title>
+<meta name="description" content="把图片变成《我的世界》基岩版的地图画，一键写入存档。">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<style>
+  @font-face{font-family:"Maple Mono NF CN";src:url("fonts/maple-regular.ttf") format("truetype");font-weight:400;font-display:swap}
+  @font-face{font-family:"Maple Mono NF CN";src:url("fonts/maple-semibold.ttf") format("truetype");font-weight:600;font-display:swap}
+  :root{
+    --paper:#f2efe7;--panel:#fbfaf5;--ink:#1a1814;--ink-soft:#514b40;--muted:#8a8374;
+    --rule:#d8d1bf;--rule-strong:#b7ae99;--accent:#b23a23;--accent-wash:rgba(178,58,35,.07);
+    --mono:"Maple Mono NF CN","Maple Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100%;padding:0 24px 96px;
+    background-color:var(--paper);
+    background-image:
+      radial-gradient(1100px 560px at 16% -8%,rgba(255,255,255,.72),transparent 62%),
+      linear-gradient(rgba(26,24,20,.022) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(26,24,20,.022) 1px,transparent 1px);
+    background-size:auto,28px 28px,28px 28px;
+    color:var(--ink);font-family:var(--mono);font-size:13px;line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--accent);color:var(--panel)}
+  .wrap{max-width:660px;margin:0 auto}
+
+  header{padding:76px 0 40px;border-bottom:1px solid var(--rule-strong);display:flex;gap:18px;align-items:center}
+  .logo{width:56px;height:56px;flex:0 0 auto}
+  h1{margin:0;font-size:1.75rem;font-weight:650;letter-spacing:-.01em}
+  .sub{margin:6px 0 0;color:var(--muted);font-size:.875rem}
+
+  .dl{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    margin:36px 0 10px;padding:20px 22px;
+    background:var(--ink);color:var(--paper);text-decoration:none;
+    border:1px solid var(--ink);transition:background .15s;
+  }
+  .dl:hover{background:var(--accent);border-color:var(--accent)}
+  .dl b{font-size:1rem;font-weight:600;letter-spacing:.04em}
+  .dl small{display:block;font-size:.75rem;opacity:.7;margin-top:2px;letter-spacing:.06em}
+  .dl .arrow{font-size:1.25rem}
+
+  .alt{margin:0 0 34px;font-size:.75rem;color:var(--muted)}
+  .alt a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-wash)}
+  .alt a:hover{border-color:var(--accent)}
+
+  h2{margin:40px 0 14px;font-size:.75rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+
+  .steps{counter-reset:s;margin:0;padding:0;list-style:none}
+  .steps li{
+    counter-increment:s;position:relative;padding:14px 16px 14px 46px;margin:0 0 10px;
+    background:var(--panel);border:1px solid var(--rule-strong);font-size:.875rem;color:var(--ink-soft);
+  }
+  .steps li::before{
+    content:counter(s);position:absolute;left:14px;top:13px;
+    width:20px;height:20px;line-height:20px;text-align:center;
+    background:var(--accent);color:var(--panel);font-size:.6875rem;font-weight:600;
+  }
+  .steps code{color:var(--accent);font-size:.8125rem}
+
+  .note{
+    padding:14px 16px;border:1px dashed var(--rule-strong);
+    font-size:.8125rem;color:var(--muted);line-height:1.75;
+  }
+  .note b{color:var(--ink-soft);font-weight:600}
+
+  footer{
+    margin-top:64px;padding-top:22px;border-top:1px solid var(--rule-strong);
+    color:var(--muted);font-size:.75rem;letter-spacing:.06em;
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  }
+  footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--rule)}
+  footer a:hover{color:var(--ink);border-color:var(--ink)}
+
+  @media (max-width:560px){
+    header{padding:52px 0 28px;gap:14px}
+    h1{font-size:1.375rem}
+    .logo{width:44px;height:44px}
+    .dl{flex-direction:column;align-items:flex-start}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <svg class="logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="30" y="30" width="52" height="52" fill="#1a1814"/>
+      <rect x="14" y="14" width="52" height="52" fill="#b23a23"/>
+    </svg>
+    <div>
+      <h1>Map Studio</h1>
+      <p class="sub">把图片变成《我的世界》基岩版的地图画。</p>
+    </div>
+  </header>
+
+  <a class="dl" href="https://github.com/KakiiShi/MapStudio/releases/latest/download/MapStudio.exe" download>
+    <span>
+      <b>下载 Windows 版</b>
+      <small>单文件 · 免安装 · 65 MB · 需要 WebView2（Win10/11 自带）</small>
+    </span>
+    <span class="arrow">↓</span>
+  </a>
+  <p class="alt">不想装东西？<a href="web/">用网页版</a>（需要再跑一次导入脚本）</p>
+
+  <h2>怎么用</h2>
+  <ol class="steps">
+    <li>先完全退出游戏（存档会被锁住）</li>
+    <li>打开 Map Studio，选图片、选存档目录</li>
+    <li>设置拼贴尺寸（每张地图 128×128 像素）和摆放方式</li>
+    <li>点「写入存档」——背包里会生成一个潜影盒，内含全部锁定地图</li>
+    <li>进游戏打开潜影盒，自己摆展示框；或者用结构方块加载日志里给的结构名</li>
+  </ol>
+
+  <h2>说明</h2>
+  <div class="note">
+    <b>只支持网易版（中国版）存档。</b>
+  </div>
+
+  <footer>
+    <span>© <span id="y">2026</span> Kakishi · <a href="https://github.com/KakiiShi/MapStudio" style="color:inherit;border-bottom:1px solid var(--rule)">GitHub</a></span>
+    <a href="https://kakishi.cn">← 返回主页</a>
+  </footer>
+
+</div>
+<script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+</body>
+</html>

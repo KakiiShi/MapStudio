@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map Studio</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  @font-face{font-family:"Maple Mono NF CN";src:url("fonts/maple-regular.ttf") format("truetype");font-weight:400;font-display:swap}
+  @font-face{font-family:"Maple Mono NF CN";src:url("fonts/maple-semibold.ttf") format("truetype");font-weight:600;font-display:swap}
+  body{padding:0}
+  .app{height:100vh;padding:0 18px 0;display:flex;flex-direction:column}
+  .topbar{
+    height:56px;display:flex;align-items:center;gap:12px;
+    border-bottom:1px solid var(--rule-strong);
+  }
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand i{width:13px;height:13px;background:var(--accent);box-shadow:3px 3px 0 var(--ink)}
+  .brand b{font-size:14px;letter-spacing:.2em;font-weight:600}
+  .brand .kaki{
+    margin-left:10px;font-size:10px;letter-spacing:.14em;color:var(--muted);
+    border:1px solid var(--rule);padding:1px 6px;
+  }
+  .wc{flex:1;min-width:0;display:flex;gap:8px;align-items:center;justify-content:flex-end}
+  .wc .path{
+    max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:10px;color:var(--muted);border-bottom:1px dotted var(--rule);padding-bottom:1px;
+  }
+  .grid{flex:1;display:grid;grid-template-columns:340px 1fr;gap:18px;padding:16px 0;min-height:0}
+  .panel{min-height:0}
+  .controls{overflow:auto;padding-bottom:14px}
+  .preview{display:flex;flex-direction:column}
+  .stage{flex:1}
+  .go.small{margin:0;padding:9px 14px;font-size:11px}
+  .btn-row .go.half{padding:11px 10px}
+  .logwrap{padding:0 16px 14px}
+  .log.side{max-height:120px;border:1px solid var(--rule);background:var(--paper)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand"><i></i><b>MAP STUDIO</b><span class="kaki">by kaki</span></div>
+    <div class="wc">
+      <span class="path" id="worldPath">未选择存档</span>
+      <button class="mini" id="pickWorld">选择存档</button>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <section class="panel controls">
+      <div class="panel-head">
+        <h2>01 / 拼贴尺寸</h2>
+        <span class="hint" id="countChip">1 张</span>
+      </div>
+      <div class="gridpick" id="gridpick"></div>
+      <div class="custom">
+        <div class="custom-row">
+          <label>宽 <input type="number" id="cols" value="2" min="1" max="8"></label>
+          <span class="times">×</span>
+          <label>高 <input type="number" id="rows" value="2" min="1" max="8"></label>
+          <button id="applySize" class="mini">应用</button>
+        </div>
+      </div>
+
+      <div class="panel-head mt">
+        <h2>02 / 摆放</h2>
+      </div>
+      <div class="modes">
+        <label class="mode on" id="mwall">
+          <input type="radio" name="orient" value="wall" checked>
+          <b>竖放 · 挂在墙上</b>
+        </label>
+        <label class="mode" id="mfloor">
+          <input type="radio" name="orient" value="floor">
+          <b>横放 · 铺在地面</b>
+        </label>
+      </div>
+
+      <div class="panel-head mt">
+        <h2>03 / 写入</h2>
+        <span class="hint" id="stateChip">待命</span>
+      </div>
+      <div class="btn-row">
+        <button class="go half" id="go" disabled><span>写入存档</span></button>
+        <button class="go half" id="export" disabled><span>导出结构</span></button>
+      </div>
+      <div class="custom-note">写入存档 → 背包生成潜影盒<br>导出结构 → 只生成 .mcstructure 文件</div>
+
+      <div class="panel-head mt">
+        <h2>日志</h2>
+      </div>
+      <div class="logwrap"><pre class="log side" id="log">准备就绪。</pre></div>
+    </section>
+
+    <section class="panel preview">
+      <div class="panel-head">
+        <h2>预览</h2>
+        <span class="hint" id="previewHint">—</span>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="canvas" width="256" height="256"></canvas>
+        <div class="stage-tip" id="stageTip"><span class="drop-icon"></span></div>
+      </div>
+      <div class="panel-head mt"><h2>信息</h2></div>
+      <div class="info">
+        <div><span>输出像素</span><b id="i-px">256 × 256</b></div>
+        <div><span>地图数量</span><b id="i-count">4</b></div>
+        <div><span>素材</span><b id="i-src">—</b></div>
+      </div>
+    </section>
+
+  </div>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+<script src="struct.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
