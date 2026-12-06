@@ -1,6 +1,3 @@
-# -*- coding: utf-8 -*-
-"""按界面用到的字符子集化字体（直接用字符串，避免文本文件编码问题）"""
-
 import glob
 import os
 
@@ -13,18 +10,15 @@ OUT = BASE
 
 chars = set()
 
-# 界面文件
 for pat in ("*.html", "*.js", "*.css"):
     for p in glob.glob(os.path.join(UI, pat)):
         chars.update(open(p, encoding="utf-8").read())
 
-# 网站页面
 for p in (r"E:\kakiweb\portfolio\index.html",
           r"E:\kakiweb\programs\MapStudio\site\index.html"):
     if os.path.exists(p):
         chars.update(open(p, encoding="utf-8").read())
 
-# 基础字符
 chars.update(" 0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
 chars.update(".,!?:;'\"()[]{}<>/\\+-=_|@#$%^&*~`")
 chars.update("，。！？：；“”‘’（）【】《》、—…·")

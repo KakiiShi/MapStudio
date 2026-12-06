@@ -1,6 +1,3 @@
-# -*- coding: utf-8 -*-
-"""网易存档加解密（被动模式，默认密钥 88329851）"""
-
 import os
 import shutil
 import sys

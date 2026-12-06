@@ -1,9 +1,3 @@
-# -*- coding: utf-8 -*-
-"""Map Studio 桌面版（WebView2 外壳）
-
-界面是 webui/index.html，文件写入由 Python 桥接完成。
-"""
-
 import base64
 import json
 import os
@@ -31,17 +25,13 @@ def resource(name):
 
 
 def run(exe, *args):
-    r = subprocess.run([exe] + [str(a) for a in args],
-                       capture_output=True, text=True,
-                       encoding="utf-8", errors="replace",
-                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    r = subprocess.run([exe] + [str(a) for a in args], capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     return r.returncode, (r.stdout or "") + (r.stderr or "")
 
 
 def game_running():
     try:
-        out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq Minecraft.Windows.exe"],
-                             capture_output=True, text=True).stdout
+        out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq Minecraft.Windows.exe"],capture_output=True, text=True).stdout
         return "Minecraft.Windows.exe" in out
     except Exception:
         return False
