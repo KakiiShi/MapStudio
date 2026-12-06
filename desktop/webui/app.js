@@ -153,16 +153,24 @@ function draw() {
   }
 
   const img = state.image;
-  const s = Math.max(W / img.width, H / img.height);
+
+  // 先按真实地图分辨率（每格 128px）生成，再整数放大显示
+  // 这样预览看到的就是导出的像素，不会比成品清楚
+  const MW = state.cols * 128;
+  const MH = state.rows * 128;
+  const src = document.createElement("canvas");
+  src.width = MW;
+  src.height = MH;
+  const sc = src.getContext("2d");
+  const s = Math.max(MW / img.width, MH / img.height);
   const dw = img.width * s, dh = img.height * s;
-  const off = document.createElement("canvas");
-  off.width = W; off.height = H;
-  const o = off.getContext("2d");
-  o.imageSmoothingEnabled = true;
-  o.imageSmoothingQuality = "high";
-  o.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  sc.imageSmoothingEnabled = true;
+  sc.imageSmoothingQuality = "high";
+  sc.drawImage(img, (MW - dw) / 2, (MH - dh) / 2, dw, dh);
+
+  // 像素化放大（关闭平滑），保证方块感真实
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(off, 0, 0);
+  ctx.drawImage(src, 0, 0, MW, MH, 0, 0, W, H);
 
   const lw = Math.max(2, Math.round(W / 400));
   const halo = lw + Math.max(3, Math.round(lw * 1.2));
