@@ -27,7 +27,10 @@
     -webkit-font-smoothing:antialiased;
   }
   ::selection{background:var(--accent);color:var(--panel)}
-  .wrap{max-width:660px;margin:0 auto}
+  #bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .wrap{max-width:660px;margin:0 auto;position:relative;z-index:1}
+
+
 
   header{padding:76px 0 40px;border-bottom:1px solid var(--rule-strong);display:flex;gap:18px;align-items:center}
   .logo{width:56px;height:56px;flex:0 0 auto}
@@ -84,11 +87,13 @@
     .dl{flex-direction:column;align-items:flex-start}
   }
 </style>
+<noscript><style>[data-reveal]{opacity:1 !important;transform:none !important}</style></noscript>
 </head>
 <body>
+<canvas id="bg" aria-hidden="true"></canvas>
 <div class="wrap">
 
-  <header>
+  <header data-reveal="1">
     <svg class="logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <rect x="30" y="30" width="52" height="52" fill="#1a1814"/>
       <rect x="14" y="14" width="52" height="52" fill="#b23a23"/>
@@ -99,17 +104,17 @@
     </div>
   </header>
 
-  <a class="dl" href="https://github.com/KakiiShi/MapStudio/releases/latest/download/MapStudio.exe" download>
+  <a class="dl" data-reveal="2" href="https://github.com/KakiiShi/MapStudio/releases/latest/download/MapStudio.exe" download>
     <span>
       <b>下载 Windows 版</b>
       <small>单文件 · 免安装 · 67 MB · 需要 WebView2（Win10/11 自带）</small>
     </span>
     <span class="arrow">↓</span>
   </a>
-  <p class="alt">不想装东西？<a href="web/">用网页版</a>（需要再跑一次导入脚本）</p>
+  <p class="alt" data-reveal="2">不想装东西？<a href="web/">用网页版</a>（需要再跑一次导入脚本）</p>
 
-  <h2>怎么用</h2>
-  <ol class="steps">
+  <h2 data-reveal="3">怎么用</h2>
+  <ol class="steps" data-reveal="3">
     <li>先完全退出游戏（存档会被锁住）</li>
     <li>打开 Map Studio，选图片、选存档目录</li>
     <li>设置拼贴尺寸（每张地图 128×128 像素）和摆放方式</li>
@@ -117,8 +122,8 @@
     <li>进游戏打开潜影盒，自己摆展示框；或者用结构方块加载日志里给的结构名</li>
   </ol>
 
-  <h2>说明</h2>
-  <div class="note">
+  <h2 data-reveal="4">说明</h2>
+  <div class="note" data-reveal="4">
     <b>只支持网易版（中国版）存档。</b>
   </div>
 
@@ -128,6 +133,7 @@
   </footer>
 
 </div>
+<script src="bg-lines.js"></script>
 <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
 </body>
 </html>
