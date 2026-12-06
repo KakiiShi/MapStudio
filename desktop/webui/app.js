@@ -12,6 +12,11 @@ const state = {
 const BASE_ID = -4294966900;
 const PREFIX = "§b地图 ";
 const PRESETS = [1, 2, 3, 4, 5, 6];
+const DISPLAY_SCALE = 4;   // 显示画布比实际像素放大 4 倍，仅影响观感，不影响切图
+
+const bgArt = new Image();
+bgArt.onload = () => { if (!state.image) draw(); };
+bgArt.src = "assets/bg-kaki.png";
 
 /* ---------- theme ---------- */
 function initTheme() {
@@ -50,8 +55,8 @@ function setSize(cols, rows) {
 
 function resizeCanvas() {
   const c = $("#canvas");
-  c.width = state.cols * 128;
-  c.height = state.rows * 128;
+  c.width = state.cols * 128 * DISPLAY_SCALE;
+  c.height = state.rows * 128 * DISPLAY_SCALE;
   fitCanvas();
   draw();
 }
@@ -123,20 +128,34 @@ function draw() {
   ctx.fillStyle = paper;
   ctx.fillRect(0, 0, W, H);
 
-  if (state.image) {
-    const img = state.image;
-    const s = Math.max(W / img.width, H / img.height);
-    const dw = img.width * s, dh = img.height * s;
-    const off = document.createElement("canvas");
-    off.width = W; off.height = H;
-    const o = off.getContext("2d");
-    o.imageSmoothingEnabled = true;
-    o.imageSmoothingQuality = "high";
-    o.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(off, 0, 0);
+  // 没有素材：只画居中的小线稿，不画网格
+  if (!state.image) {
+    if (bgArt.complete && bgArt.naturalWidth) {
+      const side = Math.min(W, H) / 3;
+      const s = Math.min(side / bgArt.naturalWidth, side / bgArt.naturalHeight);
+      const dw = bgArt.naturalWidth * s, dh = bgArt.naturalHeight * s;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.globalAlpha = 0.85;
+      ctx.drawImage(bgArt, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      ctx.globalAlpha = 1;
+    }
+    return;
   }
 
+  const img = state.image;
+  const s = Math.max(W / img.width, H / img.height);
+  const dw = img.width * s, dh = img.height * s;
+  const off = document.createElement("canvas");
+  off.width = W; off.height = H;
+  const o = off.getContext("2d");
+  o.imageSmoothingEnabled = true;
+  o.imageSmoothingQuality = "high";
+  o.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(off, 0, 0);
+
+  // 有素材才画分块线与边框
   const cw = W / state.cols, ch = H / state.rows;
   ctx.strokeStyle = rgba(ink, 0.72);
   ctx.lineWidth = Math.max(1, W / 640);
@@ -149,7 +168,6 @@ function draw() {
   ctx.strokeStyle = rgba(ink, 0.45);
   ctx.strokeRect(1, 1, W - 2, H - 2);
 }
-
 /* ---------- tiles ---------- */
 function makeTiles() {
   const W = state.cols * 128, H = state.rows * 128;
@@ -299,7 +317,6 @@ buildGridPicker();
 bindDrop();
 bind();
 setSize(2, 2);
-loadDefaultImage();
 document.fonts.ready.then(() => {
   const ok = document.fonts.check('13px "Maple Mono NF CN"');
   const el = $("#log");
