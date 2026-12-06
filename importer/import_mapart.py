@@ -1,15 +1,3 @@
-# -*- coding: utf-8 -*-
-"""MAP STUDIO 导入器 —— 把 .mapart 包写进网易版基岩存档
-
-用法：
-  python import_mapart.py 图片.mapart --world 世界目录
-
-依赖同目录下的：
-  mapbatch.exe    （写地图记录）
-  template.map    （地图记录模板）
-  netease_crypt.py
-"""
-
 import argparse
 import base64
 import json
@@ -47,7 +35,6 @@ def main():
     cols, rows = b["cols"], b["rows"]
     print("导入包: %d×%d，%d 张地图，%s" % (cols, rows, len(b["maps"]), b["orient"]))
 
-    # 1) 结构文件 → 世界的 structures 目录
     sname = os.path.splitext(os.path.basename(a.bundle))[0]
     sdir = os.path.join(world, "structures")
     os.makedirs(sdir, exist_ok=True)
@@ -56,13 +43,11 @@ def main():
         f.write(base64.b64decode(b["structure"]))
     print("结构已放入:", spath)
 
-    # 2) 解密存档
     work = tempfile.mkdtemp(prefix="mapstudio-")
     dec = os.path.join(work, "dec")
     enc = os.path.join(work, "enc")
     nc.process_world(world, dec, decrypt=True)
 
-    # 3) 写地图记录
     man = []
     for m in b["maps"]:
         raw = os.path.join(work, "map_%d.raw" % m["mapId"])
@@ -86,7 +71,6 @@ def main():
     if r.returncode != 0 or "done " not in out:
         raise SystemExit("写地图记录失败（看上面输出）")
 
-    # 4) 加密并替换
     nc.process_world(dec, enc, decrypt=False)
     live = os.path.join(world, "db")
     backup = os.path.join(work, "db_backup")

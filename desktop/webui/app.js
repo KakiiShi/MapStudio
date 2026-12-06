@@ -53,19 +53,32 @@ function setSize(cols, rows) {
 
 function resizeCanvas() {
   const c = $("#canvas");
-  c.width = state.cols * 128 * DISPLAY_SCALE;
-  c.height = state.rows * 128 * DISPLAY_SCALE;
-  fitCanvas();
+  c.width = state.cols * 256;
+  c.height = state.rows * 256;
+
   draw();
 }
 
+let rafPending = false;
+function scheduleDraw() {
+  if (rafPending) return;
+  rafPending = true;
+  requestAnimationFrame(() => {
+    rafPending = false;
+    draw();
+  });
+}
+
 function fitCanvas() {
-  const c = $("#canvas");
-  const box = $("#stage").getBoundingClientRect();
-  const pad = 40;
-  const s = Math.max(0.2, Math.min((box.width - pad) / c.width, (box.height - pad) / c.height));
-  c.style.width = Math.round(c.width * s) + "px";
-  c.style.height = Math.round(c.height * s) + "px";
+  scheduleDraw();
+}
+
+function watchStageSize() {
+  const stage = $("#stage");
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(() => scheduleDraw()).observe(stage);
+  }
+  window.addEventListener("resize", scheduleDraw);
 }
 
 function bindDrop() {
@@ -119,6 +132,7 @@ function draw() {
   const W = c.width, H = c.height;
   const paper = cssVar("--paper") || "#f2efe7";
   const ink = cssVar("--ink") || "#1a1814";
+  const accent = cssVar("--accent") || "#b23a23";
 
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = paper;
@@ -150,17 +164,40 @@ function draw() {
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(off, 0, 0);
 
-  const cw = W / state.cols, ch = H / state.rows;
-  ctx.strokeStyle = rgba(ink, 0.72);
-  ctx.lineWidth = Math.max(1, W / 640);
+  const lw = Math.max(2, Math.round(W / 400));
+  const halo = lw + Math.max(3, Math.round(lw * 1.2));
+
+  const drawV = (x, hw, color) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x - hw / 2), 0, Math.max(1, hw), H);
+  };
+  const drawH = (y, hw, color) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(0, Math.round(y - hw / 2), W, Math.max(1, hw));
+  };
+
   for (let i = 1; i < state.cols; i++) {
-    ctx.beginPath(); ctx.moveTo(i * cw, 0); ctx.lineTo(i * cw, H); ctx.stroke();
+    const x = Math.round((i * W) / state.cols);
+    drawV(x, halo, "rgba(255,255,255,0.45)");
+    drawV(x, lw, rgba(accent, 0.95));
   }
   for (let j = 1; j < state.rows; j++) {
-    ctx.beginPath(); ctx.moveTo(0, j * ch); ctx.lineTo(W, j * ch); ctx.stroke();
+    const y = Math.round((j * H) / state.rows);
+    drawH(y, halo, "rgba(255,255,255,0.45)");
+    drawH(y, lw, rgba(accent, 0.95));
   }
-  ctx.strokeStyle = rgba(ink, 0.45);
-  ctx.strokeRect(1, 1, W - 2, H - 2);
+
+  // 外框（同样带描边）
+  ctx.fillStyle = "rgba(255,255,255,0.4)";
+  ctx.fillRect(0, 0, W, halo);
+  ctx.fillRect(0, H - halo, W, halo);
+  ctx.fillRect(0, 0, halo, H);
+  ctx.fillRect(W - halo, 0, halo, H);
+  ctx.fillStyle = rgba(accent, 0.85);
+  ctx.fillRect(0, 0, W, lw);
+  ctx.fillRect(0, H - lw, W, lw);
+  ctx.fillRect(0, 0, lw, H);
+  ctx.fillRect(W - lw, 0, lw, H);
 }
 function makeTiles() {
   const W = state.cols * 128, H = state.rows * 128;
@@ -290,7 +327,7 @@ function bind() {
   $("#go").onclick = apply;
   $("#export").onclick = exportStructure;
   $("#applySize").onclick = () => setSize(Number($("#cols").value), Number($("#rows").value));
-  window.addEventListener("resize", fitCanvas);
+  watchStageSize();
   window.addEventListener("pywebviewready", () => {
     api().default_world().then((w) => {
       if (w) {

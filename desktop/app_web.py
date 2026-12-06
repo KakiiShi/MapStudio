@@ -5,7 +5,6 @@ import shutil
 import subprocess
 import sys
 import time
-
 import webview
 
 FROZEN = getattr(sys, "frozen", False)
