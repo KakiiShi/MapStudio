@@ -173,13 +173,11 @@ def main():
         min_size=(940, 620),
         background_color="#f2efe7",
     )
-    # http_server=True：用本地 http 加载界面，否则 WebView 会因 file:// 的 CORS 限制拒绝加载字体
     webview.start(http_server=True)
 
 
 if __name__ == "__main__":
     if len(sys.argv) >= 7 and sys.argv[1] == "--cli":
-        # 无界面自测：--cli 图片 存档 列 行 wall|floor
         import tempfile
         from PIL import Image
 

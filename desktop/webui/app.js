@@ -12,19 +12,17 @@ const state = {
 const BASE_ID = -4294966900;
 const PREFIX = "§b地图 ";
 const PRESETS = [1, 2, 3, 4, 5, 6];
-const DISPLAY_SCALE = 4;   // 显示画布比实际像素放大 4 倍，仅影响观感，不影响切图
+const DISPLAY_SCALE = 4;
 
 const bgArt = new Image();
 bgArt.onload = () => { if (!state.image) draw(); };
 bgArt.src = "assets/bg-kaki.png";
 
-/* ---------- theme ---------- */
 function initTheme() {
   document.documentElement.dataset.theme =
     localStorage.getItem("ms-theme") || "paper";
 }
 
-/* ---------- size ---------- */
 function buildGridPicker() {
   const box = $("#gridpick");
   PRESETS.forEach((n) => {
@@ -70,7 +68,6 @@ function fitCanvas() {
   c.style.height = Math.round(c.height * s) + "px";
 }
 
-/* ---------- image ---------- */
 function bindDrop() {
   const stage = $("#stage");
   stage.onclick = () => $("#file").click();
@@ -105,7 +102,6 @@ function readFile(f) {
   reader.readAsDataURL(f);
 }
 
-/* ---------- canvas ---------- */
 function cssVar(n) {
   return getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 }
@@ -128,7 +124,6 @@ function draw() {
   ctx.fillStyle = paper;
   ctx.fillRect(0, 0, W, H);
 
-  // 没有素材：只画居中的小线稿，不画网格
   if (!state.image) {
     if (bgArt.complete && bgArt.naturalWidth) {
       const side = Math.min(W, H) / 3;
@@ -155,7 +150,6 @@ function draw() {
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(off, 0, 0);
 
-  // 有素材才画分块线与边框
   const cw = W / state.cols, ch = H / state.rows;
   ctx.strokeStyle = rgba(ink, 0.72);
   ctx.lineWidth = Math.max(1, W / 640);
@@ -168,7 +162,6 @@ function draw() {
   ctx.strokeStyle = rgba(ink, 0.45);
   ctx.strokeRect(1, 1, W - 2, H - 2);
 }
-/* ---------- tiles ---------- */
 function makeTiles() {
   const W = state.cols * 128, H = state.rows * 128;
   const off = document.createElement("canvas");
@@ -200,7 +193,6 @@ function b64(u8) {
   return btoa(s);
 }
 
-/* ---------- python bridge ---------- */
 function api() {
   return window.pywebview && window.pywebview.api;
 }
@@ -276,7 +268,6 @@ async function exportStructure() {
   if (res) logLine(res);
 }
 
-/* ---------- 默认图片 ---------- */
 async function loadDefaultImage() {
   try {
     const r = await fetch("assets/default.jpg");
@@ -286,7 +277,6 @@ async function loadDefaultImage() {
   } catch (e) {}
 }
 
-/* ---------- boot ---------- */
 function bind() {
   document.querySelectorAll(".mode").forEach((m) => {
     m.onclick = () => {

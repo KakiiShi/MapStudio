@@ -1,18 +1,35 @@
-﻿__pycache__/
+# Python
+__pycache__/
 *.pyc
 .venv/
 
+# 构建产物
 *.exe
 desktop/build/
 desktop/dist/
 desktop/*.spec
 
+# 生成物（可重建）
+desktop/chars.txt
+site/mapart-importer.zip
+tools/bin/
+
+# 开发脚本（本地用，不发布）
+desktop/make_bg.py
+desktop/make_icon.py
+desktop/subset_fonts.py
+
+# 旧版本
+legacy/
+
+# 运行产物
 work/
 uploads/
-legacy/**/work/
 
+# 编辑器
 .vscode/
 .idea/
 *.swp
 
+# 临时
 *.log
