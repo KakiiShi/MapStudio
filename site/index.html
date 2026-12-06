@@ -52,6 +52,19 @@
   .alt a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-wash)}
   .alt a:hover{border-color:var(--accent)}
 
+  .repos{
+    display:flex;align-items:center;gap:10px;margin:0 0 30px;
+    font-size:.75rem;letter-spacing:.08em;color:var(--muted);
+  }
+  .repos span{color:var(--muted)}
+  .repos a{
+    color:var(--ink-soft);text-decoration:none;
+    border-bottom:1px solid var(--rule-strong);padding-bottom:1px;
+    transition:color .18s ease,border-color .18s ease;
+  }
+  .repos a:hover{color:var(--accent);border-color:var(--accent)}
+  .repos i{font-style:normal;color:var(--rule-strong)}
+
   h2{margin:40px 0 14px;font-size:.75rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
 
   .steps{counter-reset:s;margin:0;padding:0;list-style:none}
@@ -122,13 +135,20 @@
     <li>进游戏打开潜影盒，自己摆展示框；或者用结构方块加载日志里给的结构名</li>
   </ol>
 
+  <div class="repos">
+    <span>源码</span>
+    <a href="https://github.com/KakiiShi/MapStudio" target="_blank" rel="noopener">GitHub</a>
+    <i>/</i>
+    <a href="https://gitcode.com/KakiShi/MapStudio" target="_blank" rel="noopener">GitCode</a>
+  </div>
+
   <h2 data-reveal="4">说明</h2>
   <div class="note" data-reveal="4">
     <b>只支持网易版（中国版）存档。</b>
   </div>
 
   <footer>
-    <span>© <span id="y">2026</span> Kakishi · <a href="https://github.com/KakiiShi/MapStudio" style="color:inherit;border-bottom:1px solid var(--rule)">GitHub</a></span>
+    <span>© <span id="y">2026</span> Kakishi</span>
     <a href="https://kakishi.cn">← 返回主页</a>
   </footer>
 
