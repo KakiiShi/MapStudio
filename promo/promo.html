@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Map Studio — Promo</title>
+<style>
+@font-face{font-family:"Maple";src:url("../desktop/webui/fonts/maple-regular.ttf") format("truetype");font-weight:400;font-display:block}
+@font-face{font-family:"Maple";src:url("../desktop/webui/fonts/maple-semibold.ttf") format("truetype");font-weight:600;font-display:block}
+
+:root{
+  --paper:#f2efe7; --panel:#fbfaf5; --ink:#1a1814; --ink-soft:#514b40; --muted:#8a8374;
+  --rule:#d8d1bf; --rule-strong:#b7ae99; --accent:#b23a23;
+  --mono:"Maple","Maple Mono NF CN",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#f2efe7}
+body{font-family:var(--mono);color:var(--ink);-webkit-font-smoothing:antialiased;
+  text-rendering:geometricPrecision;font-feature-settings:"liga" 0}
+#stage{position:absolute;inset:0;overflow:hidden}
+
+#paper{position:absolute;inset:0;
+  background:
+    radial-gradient(1200px 620px at 14% -10%,rgba(255,255,255,.75),transparent 62%),
+    linear-gradient(rgba(26,24,20,.028) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(26,24,20,.028) 1px,transparent 1px),
+    #f2efe7;
+  background-size:auto,32px 32px,32px 32px;}
+#grain{position:absolute;inset:0;background:url(assets/grain.png);background-size:256px 256px;
+  mix-blend-mode:multiply;opacity:.55;pointer-events:none}
+
+.eyebrow{font-size:14px;letter-spacing:.30em;color:var(--muted);text-transform:uppercase}
+.h1{font-weight:600;letter-spacing:-.01em;line-height:1.16}
+.accent{color:var(--accent)}
+.rule{position:absolute;background:var(--ink)}
+
+/* ---------- art canvas (S1 + S2) ---------- */
+#artwrap{position:absolute;left:0;top:0;width:1200px;height:1200px;transform-origin:0 0}
+#art{width:1200px;height:1200px;display:block;image-rendering:pixelated}
+#artshadow{position:absolute;inset:0;box-shadow:0 0 0 1px var(--rule-strong), 26px 26px 0 rgba(26,24,20,.07)}
+
+#s1text{position:absolute;left:140px;top:300px;width:820px}
+#s1text .bar{position:absolute;left:-26px;top:6px;width:5px;height:132px;background:var(--accent);transform-origin:top}
+#s1text .l1{margin-top:22px;font-size:78px;font-weight:600;letter-spacing:-.01em;line-height:1.1}
+#s1text .l2{margin-top:14px;font-size:78px;font-weight:600;letter-spacing:-.01em;line-height:1.1;white-space:nowrap}
+#s1text .note{margin-top:34px;font-size:18px;color:var(--ink-soft);letter-spacing:.02em}
+
+.dim{position:absolute;color:var(--accent);font-size:15px;letter-spacing:.12em}
+#dimtop{height:1px;background:var(--accent);transform-origin:left}
+#dimtop::before,#dimtop::after{content:"";position:absolute;top:-7px;width:1px;height:15px;background:var(--accent)}
+#dimtop::before{left:0}#dimtop::after{right:0}
+#dimtop span{position:absolute;left:50%;top:-26px;transform:translateX(-50%);background:var(--paper);padding:0 8px}
+
+/* ---------- S2 ---------- */
+#s2text{position:absolute;left:1090px;top:330px;width:700px}
+#s2text h2{font-size:60px;font-weight:600;line-height:1.22;letter-spacing:-.01em}
+#s2text p{margin-top:26px;font-size:19px;line-height:1.8;color:var(--ink-soft)}
+#s2text .tag{display:inline-block;margin-top:30px;font-size:14px;letter-spacing:.14em;color:var(--accent);
+  border:1px solid var(--accent);padding:7px 12px 6px}
+
+/* ---------- S3 app ---------- */
+#appcard{position:absolute;left:50%;top:50%;width:1440px;height:900px;margin:-450px 0 0 -720px;
+  transform-origin:center center;background:#fff;border:1px solid var(--rule-strong);
+  box-shadow:34px 34px 0 rgba(26,24,20,.08);overflow:hidden}
+#appshot{width:100%;height:100%;display:block}
+#cursor{position:absolute;left:0;top:0;width:26px;height:34px;transform-origin:2px 2px;z-index:5;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+#ripple{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border:2px solid var(--accent);
+  border-radius:50%;opacity:0;z-index:4}
+#s1fig{position:absolute;left:1120px;top:900px;font-size:13px;letter-spacing:.18em;color:var(--muted);opacity:0}
+
+/* ---------- S4 outcome ---------- */
+#s4text{position:absolute;left:140px;top:286px;width:820px;opacity:0}
+#s4text h2{font-size:64px;font-weight:600;line-height:1.24;letter-spacing:-.01em}
+#s4text p{margin-top:24px;font-size:20px;line-height:1.85;color:var(--ink-soft)}
+#shulker{position:absolute;left:1080px;top:352px;width:620px;height:620px}
+#shulker svg{width:100%;height:100%;display:block;overflow:visible;position:relative}
+.boxshadow{position:absolute;left:50%;bottom:-6px;width:540px;height:80px;margin-left:-270px;
+  background:radial-gradient(ellipse at center,rgba(26,24,20,.26),transparent 68%);filter:blur(8px)}
+.mapitem{position:absolute;width:122px;height:122px;border:5px solid #6b4a2b;background:#2b2118;
+  box-shadow:0 0 0 1px #2a1d12, 8px 8px 0 rgba(26,24,20,.10)}
+.mapitem img{width:100%;height:100%;display:block;image-rendering:pixelated}
+#badge{position:absolute;left:1096px;top:952px;font-size:20px;letter-spacing:.1em;color:var(--accent);
+  border:2px solid var(--accent);padding:8px 14px;background:var(--paper);opacity:0}
+#receipt{position:absolute;left:146px;top:664px;border-left:3px solid var(--accent);padding:2px 0 2px 18px;opacity:0}
+#receipt .rh{font-size:17px;font-weight:600;letter-spacing:.16em}
+#receipt .rl{margin-top:9px;font-size:15px;color:var(--muted);letter-spacing:.04em}
+
+/* ---------- S0 intro ---------- */
+#s0{position:absolute;inset:0;background:#17130e;z-index:60;overflow:hidden;opacity:0}
+#s0 .s0grain{position:absolute;inset:0;background:url(assets/grain.png);background-size:256px 256px;
+  opacity:.55;mix-blend-mode:screen}
+#s0 .s0glow{position:absolute;left:50%;top:410px;width:1100px;height:700px;margin-left:-550px;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(178,58,35,.13),transparent 70%)}
+.s0mark{position:absolute;left:50%;top:328px;width:168px;height:168px;margin-left:-84px}
+.s0mark i{position:absolute;width:116px;height:116px;display:block}
+.s0mark .a{left:0;top:0;background:var(--accent);z-index:2}
+.s0mark .b{right:0;bottom:0;background:#050403;z-index:1;box-shadow:inset 0 0 0 1.5px rgba(242,239,231,.2)}
+.s0label{position:absolute;left:0;right:0;top:540px;text-align:center;font-size:12px;letter-spacing:.34em;color:rgba(242,239,231,.34)}
+.s0word{position:absolute;left:0;right:0;top:570px;text-align:center;font-size:76px;font-weight:600;letter-spacing:.2em;color:var(--paper)}
+.s0sub{position:absolute;left:0;right:0;top:684px;text-align:center;font-size:22px;color:rgba(242,239,231,.6);letter-spacing:.03em}
+.s0by{position:absolute;left:0;right:0;top:734px;text-align:center;font-size:15px;letter-spacing:.3em;color:var(--accent)}
+
+/* ---------- S5 gameplay ---------- */
+#s5{position:absolute;inset:0;background:#0b0a09;opacity:0}
+#s5 .vk{position:absolute;inset:0;background:radial-gradient(120% 94% at 50% 42%,transparent 42%,rgba(0,0,0,.7) 100%)}
+#game{position:absolute;left:60px;top:176px;width:1800px;height:621px;display:block;background:#000;
+  box-shadow:0 36px 80px rgba(0,0,0,.55)}
+#gameframe{position:absolute;left:60px;top:176px;width:1800px;height:621px;
+  box-shadow:inset 0 0 0 1px rgba(242,239,231,.18)}
+#s5tag{position:absolute;left:62px;top:120px;font-size:13px;letter-spacing:.3em;color:rgba(242,239,231,.46);opacity:0}
+#s5time{position:absolute;right:62px;top:120px;font-size:13px;letter-spacing:.18em;color:rgba(242,239,231,.46);opacity:0}
+#s5head{position:absolute;left:62px;top:846px;color:#f2efe7;opacity:0}
+#s5head h2{font-size:58px;font-weight:600;letter-spacing:-.01em;line-height:1.1}
+#s5head p{margin-top:16px;font-size:16px;letter-spacing:.18em;color:rgba(242,239,231,.55)}
+
+/* ---------- S6 features ---------- */
+#s6{position:absolute;inset:0;opacity:0}
+#s6 .page{position:absolute;inset:0}
+#s6 .eyebrow{position:absolute;left:146px;top:152px;font-size:14px;letter-spacing:.30em;color:var(--muted)}
+#s6 h2{position:absolute;left:140px;top:190px;font-size:62px;font-weight:600;letter-spacing:-.012em;line-height:1.15;white-space:nowrap}
+#s6 .lead{position:absolute;left:146px;top:288px;font-size:19px;color:var(--ink-soft);letter-spacing:.02em}
+#s6 .rows{position:absolute;left:146px;top:366px;width:846px}
+#s6 .row{display:flex;align-items:baseline;gap:18px;padding:20px 0;border-top:1px solid var(--rule-strong);opacity:0}
+#s6 .row:last-child{border-bottom:1px solid var(--rule-strong)}
+#s6 .n{font-size:13px;color:var(--accent);letter-spacing:.16em;width:30px}
+#s6 .k{font-size:26px;font-weight:600;letter-spacing:.01em}
+#s6 .v{font-size:15px;color:var(--muted);margin-left:auto;letter-spacing:.02em}
+#grid64{position:absolute;left:1120px;top:238px;width:624px;height:624px;display:grid;
+  grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:6px}
+#grid64 i{position:relative;display:block;background-color:#1a1814;background-size:800% 800%;
+  background-repeat:no-repeat;image-rendering:pixelated;overflow:hidden}
+#grid64 i::after{content:"";position:absolute;inset:0;background:#1a1814;opacity:var(--cover,1)}
+#gridlabel{position:absolute;left:1120px;top:900px;font-size:13px;letter-spacing:.22em;color:var(--muted);opacity:0}
+
+/* ---------- S7 CTA ---------- */
+#s7{position:absolute;inset:0;opacity:0}
+#s7 .mark{position:absolute;left:120px;top:248px;width:96px;height:96px}
+#s7 .mark i{position:absolute;width:64px;height:64px;display:block}
+#s7 .mark .a{left:0;top:0;background:var(--accent);z-index:2}
+#s7 .mark .b{right:0;bottom:0;background:var(--ink);z-index:1}
+#s7 .word{position:absolute;left:120px;top:374px;font-size:82px;font-weight:600;
+  letter-spacing:.055em;line-height:1;white-space:nowrap}
+#s7 .tag{position:absolute;left:120px;top:492px;font-size:20px;color:var(--ink-soft);letter-spacing:.02em;white-space:nowrap}
+#s7 .feats{position:absolute;left:120px;top:534px;font-size:14px;letter-spacing:.1em;
+  color:var(--muted);opacity:0;white-space:nowrap}
+#s7 .feats b{color:var(--ink-soft);font-weight:600}
+#s7 .cta{position:absolute;left:120px;top:598px;width:800px;background:var(--ink);color:var(--paper);
+  display:flex;align-items:center;justify-content:space-between;padding:22px 26px;opacity:0}
+#s7 .cta b{font-size:23px;font-weight:600;letter-spacing:.03em}
+#s7 .cta small{display:block;font-size:13px;color:rgba(242,239,231,.62);letter-spacing:.06em;margin-top:5px}
+#s7 .cta .arrow{font-size:26px}
+#s7 .foot{position:absolute;left:120px;top:718px;font-size:13px;letter-spacing:.12em;color:var(--muted);opacity:0}
+#s7 .edge{position:absolute;left:0;right:0;bottom:0;height:14px;background:var(--ink)}
+
+#webcard{position:absolute;left:1010px;top:206px;width:830px;height:600px;background:#fbfaf5;
+  border:1px solid var(--rule-strong);box-shadow:26px 26px 0 rgba(26,24,20,.07);overflow:hidden;opacity:0}
+#webcard .bar{height:46px;background:#f4f1e9;border-bottom:1px solid var(--rule);
+  display:flex;align-items:center;gap:7px;padding:0 16px}
+#webcard .bar i{width:9px;height:9px;border-radius:50%;background:#cfc7b6;display:block}
+#webcard .bar .url{margin-left:10px;font-size:14px;color:var(--ink-soft);letter-spacing:.02em}
+#webcard .bar .lock{font-size:12px;color:var(--rule-strong);margin-left:14px}
+#webcard .shot{position:absolute;left:0;top:46px;width:830px;height:554px;overflow:hidden}
+#webcard .shot img{width:830px;display:block}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="paper"></div>
+  <div id="grain"></div>
+
+  <div id="artwrap"><canvas id="art" width="1200" height="1200"></canvas><div id="artshadow"></div></div>
+  <div class="dim" id="dimtop"><span>128 px</span></div>
+  <div id="s1fig">FIG. 01 — 每张地图的画面容量</div>
+
+  <div id="s1text">
+    <div class="bar" id="s1bar"></div>
+    <div class="eyebrow" id="s1eyebrow">MINECRAFT BEDROCK · 地图画</div>
+    <div class="l1" id="s1l1">每张地图</div>
+    <div class="l2" id="s1l2">只有 <span class="accent">128 × 128</span> 个像素</div>
+    <div class="note" id="s1note">小到画不下一张照片 —— 但拼起来，就能。</div>
+  </div>
+
+  <div id="s2text">
+    <div class="eyebrow" id="s2eyebrow">PIXEL BUDGET</div>
+    <h2 id="s2h">把图片<br>压进 128 × 128</h2>
+    <p id="s2p">每个像素，就是游戏里的一个颜色方块。</p>
+    <div class="tag" id="s2tag">1 张地图 = 16 384 个色块</div>
+  </div>
+
+  <div id="appcard">
+    <img id="appshot" src="assets/ui-a-2x2.png" alt="">
+    <div id="ripple"></div>
+    <svg id="cursor" viewBox="0 0 26 34" fill="none">
+      <path d="M2 2 L2 26 L8.5 20.5 L13 31 L18 29 L13.5 19 L22 19 Z" fill="#1a1814" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <div id="s4text">
+    <div class="eyebrow">WRITE TO WORLD</div>
+    <h2 style="margin-top:22px">背包里，<br>多了一个<span class="accent">潜影盒</span>。</h2>
+    <p>16 张锁定地图，已经躺在盒子里。<br>进游戏打开，直接摆。</p>
+  </div>
+  <div id="shulker">
+    <div class="boxshadow"></div>
+    <svg viewBox="0 0 640 640">
+      <g stroke="#1a1814" stroke-width="7" stroke-linejoin="round">
+        <path d="M320 70 L586 188 L320 306 L54 188 Z" fill="#b58ccb"/>
+        <path d="M54 188 L320 306 L320 350 L54 232 Z" fill="#9468ab"/>
+        <path d="M586 188 L320 306 L320 350 L586 232 Z" fill="#7d558f"/>
+        <path d="M54 232 L320 350 L320 566 L54 448 Z" fill="#8a5ea3"/>
+        <path d="M586 232 L320 350 L320 566 L586 448 Z" fill="#734a8a"/>
+        <path d="M320 350 L320 566" fill="none"/>
+        <path d="M54 232 L320 350 L586 232" fill="none"/>
+      </g>
+      <path d="M320 70 L586 188" fill="none" stroke="#d9b7e9" stroke-width="5" opacity=".5"/>
+      <g stroke="#1a1814" stroke-width="6" stroke-linejoin="round">
+        <path d="M196 344 L244 368 L244 400 L196 376 Z" fill="#b23a23"/>
+      </g>
+      <g opacity=".16" fill="#1a1814">
+        <rect x="120" y="420" width="24" height="24"/><rect x="168" y="444" width="24" height="24"/>
+        <rect x="216" y="468" width="24" height="24"/>
+      </g>
+    </svg>
+  </div>
+  <div id="badge">× 16 张地图</div>
+  <div id="receipt">
+    <div class="rh">写入完成</div>
+    <div class="rl">潜影盒 × 1 &nbsp;·&nbsp; 锁定地图 × 16 &nbsp;·&nbsp; mapart_2x2</div>
+  </div>
+
+  <div id="s5">
+    <canvas id="game" width="3600" height="1242"></canvas>
+    <div id="gameframe"></div>
+    <div class="vk"></div>
+    <div id="s5tag">GAME CAPTURE · 网易版实机</div>
+    <div id="s5time">4 张地图 · 512 × 512 PX</div>
+    <div id="s5head"><h2>进游戏，挂上墙。</h2><p>2 × 2 = 512 × 512 像素</p></div>
+  </div>
+
+  <div id="s6">
+    <div class="page" id="p1">
+      <div class="eyebrow">01 — 安装</div>
+      <h2>不用装任何东西。</h2>
+      <div class="lead">没有行为包，没有资源包，也没有导入脚本。</div>
+      <div class="rows">
+        <div class="row"><span class="n">01</span><span class="k">免行为包 / 资源包</span><span class="v">不用装 addon</span></div>
+        <div class="row"><span class="n">02</span><span class="k">直接写入存档</span><span class="v">选目录 → 点一下</span></div>
+        <div class="row"><span class="n">03</span><span class="k">背包生成潜影盒</span><span class="v">16 张锁定地图</span></div>
+      </div>
+    </div>
+    <div class="page" id="p2">
+      <div class="eyebrow">02 — 效果</div>
+      <h2>画质，一点不打折。</h2>
+      <div class="lead">每张地图 128 × 128，每个像素都是真正的颜色。</div>
+      <div class="rows">
+        <div class="row"><span class="n">04</span><span class="k">24 位真彩色</span><span class="v">RGB 256 × 256 × 256</span></div>
+        <div class="row"><span class="n">05</span><span class="k">1×1 – 8×8 自动切片</span><span class="v">最多 64 张</span></div>
+        <div class="row"><span class="n">06</span><span class="k">结构文件 .mcstructure</span><span class="v">想自己摆也行</span></div>
+      </div>
+    </div>
+    <div id="grid64"></div>
+    <div id="gridlabel"></div>
+  </div>
+
+  <div id="s7">
+    <div class="mark"><i class="b"></i><i class="a"></i></div>
+    <div class="word">MAP STUDIO</div>
+    <div class="tag">把图片变成《我的世界》基岩版的地图画。</div>
+    <div class="feats"><b>无需附加包</b> · <b>直接导入存档</b> · <b>潜影盒 + 结构文件</b> · <b>24 位全彩</b></div>
+    <div class="cta"><span><b>https://mapstudio.kakishi.cn</b><small>Windows · 单文件免安装 · 需要 WebView2</small></span><span class="arrow">↓</span></div>
+    <div class="foot">MIT · github.com/KakiiShi/MapStudio · by kaki</div>
+    <div id="webcard">
+      <div class="bar"><i></i><i></i><i></i><span class="url">https://mapstudio.kakishi.cn</span><span class="lock">官网</span></div>
+      <div class="shot"><img src="assets/site-full.png" alt=""></div>
+    </div>
+    <div class="edge"></div>
+  </div>
+
+  <div id="s0">
+    <div class="s0glow"></div>
+    <div class="s0grain"></div>
+    <div class="s0mark"><i class="a"></i><i class="b"></i></div>
+    <div class="s0label">MINECRAFT BEDROCK · MAP ART</div>
+    <div class="s0word">MAP STUDIO</div>
+    <div class="s0sub">把图片变成《我的世界》里的地图画</div>
+    <div class="s0by">BY KAKI</div>
+  </div>
+</div>
+<script src="promo.js"></script>
+</body>
+</html>
+
