@@ -21,3 +21,9 @@ uploads/
 
 # 大文件（只放本地）
 *.mp4
+
+# 不随代码发布的部分（本地保留）
+site/
+promo/
+importer/
+legacy/
