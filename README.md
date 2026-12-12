@@ -69,7 +69,7 @@ py -3.13 -m PyInstaller --noconfirm --clean --onefile --windowed `
 - 写入采用**字节级克隆模板**，只改 `mapId` 和 `colors`，避免重编码导致客户端崩溃
 - 地图记录必须锁定（`mapLocked = 1`），否则会被地形重绘覆盖
 
-### 网易存档加密
+### 存档加密
 
 ```
 头部 [0x80, 0x1D, 0x30, 0x01] + 每文件 XOR 密钥 "88329851"
