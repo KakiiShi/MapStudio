@@ -90,7 +90,7 @@ function buildStructure(cols, rows, orient, baseId, prefix) {
 
   w.tag(8).name("name").string("minecraft:glow_frame");
   w.tag(10).name("states");
-  w.tag(1).name("facing_direction").byte(wall ? 2 : 1);
+  w.tag(3).name("facing_direction").int(wall ? 2 : 1);
   w.tag(1).name("item_frame_map_bit").byte(1);
   w.tag(1).name("item_frame_photo_bit").byte(0);
   w.end();

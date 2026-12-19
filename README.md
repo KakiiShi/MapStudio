@@ -31,7 +31,9 @@ tools/
 ├─ src/makestruct/  生成 .mcstructure
 ├─ src/mapbatch/    写入地图记录 / 生成潜影盒
 ├─ src/maptool/     查看、提取、修补存档里的地图
-├─ build-go.ps1     编译上面三个 Go 工具
+├─ src/structmaps/  从结构文件读出展示框与地图引用
+├─ src/third_party/ bedrock-world-operator 本地副本（修了 level.dat 短读）
+├─ build-go.ps1     编译上面四个 Go 工具
 ├─ netease_crypt.py 加解密
 ├─ importstruct.py  按结构写入地图记录
 ├─ exportstruct.py  生成结构并写入
@@ -46,7 +48,7 @@ tools/
 powershell -ExecutionPolicy Bypass -File tools\build-go.ps1
 ```
 
-需要 Go 1.21+。产出 `makestruct.exe` / `mapbatch.exe` / `maptool.exe`。
+需要 Go 1.21+。产出 `makestruct.exe` / `mapbatch.exe` / `maptool.exe` / `structmaps.exe`。
 
 ### 2. 桌面版
 

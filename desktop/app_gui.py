@@ -21,7 +21,14 @@ TILES = 128
 BASE_ID = -4294966900
 PREFIX = "§b地图 "
 
-WORLDS = os.path.join(os.environ.get("APPDATA", ""), "MinecraftPE_Netease", "minecraftWorlds")
+WORLDS = None
+for _name in ("MinecraftPC_Netease_PB", "MinecraftPE_Netease", "MinecraftPE_Netease_Editor"):
+    _p = os.path.join(os.environ.get("APPDATA", ""), _name, "minecraftWorlds")
+    if os.path.isdir(_p):
+        WORLDS = _p
+        break
+if WORLDS is None:
+    WORLDS = os.path.join(os.environ.get("APPDATA", ""), "MinecraftPC_Netease_PB", "minecraftWorlds")
 
 
 def resource(name):

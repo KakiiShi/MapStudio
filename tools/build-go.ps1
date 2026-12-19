@@ -1,4 +1,4 @@
-# 构建 Go 工具（makestruct / mapbatch / maptool）
+﻿# 构建 Go 工具（makestruct / mapbatch / maptool）
 #
 # 用法：
 #   powershell -ExecutionPolicy Bypass -File tools\build-go.ps1
@@ -19,7 +19,7 @@ if (-not (Get-Command go -ErrorAction SilentlyContinue)) {
 Push-Location $src
 try {
     $env:GOFLAGS = '-mod=mod'
-    foreach ($name in 'makestruct', 'mapbatch', 'maptool') {
+    foreach ($name in 'makestruct', 'mapbatch', 'maptool', 'structmaps') {
         Write-Host "编译 $name ..." -ForegroundColor Cyan
         & go build -o (Join-Path $root "desktop\$name.exe") "./$name"
         if ($LASTEXITCODE -ne 0) { throw "$name 编译失败" }
@@ -32,7 +32,7 @@ finally {
 # 工具目录也放一份
 $bin = Join-Path $root 'tools\bin'
 New-Item -ItemType Directory -Path $bin -Force | Out-Null
-foreach ($name in 'makestruct', 'mapbatch', 'maptool') {
+foreach ($name in 'makestruct', 'mapbatch', 'maptool', 'structmaps') {
     Copy-Item (Join-Path $root "desktop\$name.exe") (Join-Path $bin "$name.exe") -Force
 }
 

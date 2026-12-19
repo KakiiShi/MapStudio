@@ -15,7 +15,23 @@ UI = os.path.join(BUNDLE, "webui")
 TILES = 128
 BASE_ID = -4294966900
 PREFIX = "§b地图 "
-WORLDS = os.path.join(os.environ.get("APPDATA", ""), "MinecraftPE_Netease", "minecraftWorlds")
+_WORLD_DIRS = (
+    "MinecraftPC_Netease_PB",   # 新版网易启动器
+    "MinecraftPE_Netease",      # 旧版（当前本机使用）
+    "MinecraftPE_Netease_Editor",
+)
+
+
+def find_worlds_dir():
+    appdata = os.environ.get("APPDATA", "")
+    for name in _WORLD_DIRS:
+        p = os.path.join(appdata, name, "minecraftWorlds")
+        if os.path.isdir(p):
+            return p
+    return os.path.join(appdata, _WORLD_DIRS[0], "minecraftWorlds")
+
+
+WORLDS = find_worlds_dir()
 
 
 def resource(name):
@@ -138,8 +154,12 @@ class Api:
                             "file:" + resource("template.map"), mf, "--box")
             tail = out.strip().splitlines()
             say(tail[-1] if tail else code)
-            if code != 0 or "done " not in out:
-                return "\n".join(lines) + "\n写记录失败"
+            import re
+            mm = re.search(r"done (\d+)/(\d+)", out)
+            written = int(mm.group(1)) if mm else 0
+            total = int(mm.group(2)) if mm else len(data["maps"])
+            if code != 0 or not mm or written != len(data["maps"]) or total != len(data["maps"]):
+                return "\n".join(lines) + ("\n写记录失败：实际写入 %d/%d（应为 %d）" % (written, total, len(data["maps"])))
 
             say("加密并写回…")
             nc.process_world(dec, enc, decrypt=False)
@@ -153,7 +173,8 @@ class Api:
             name = "mapart-" + time.strftime("%m%d-%H%M%S")
             shutil.copy2(st, os.path.join(sdir, name + ".mcstructure"))
 
-            say("完成！潜影盒已放进背包（首个空槽）")
+            say("完成！" + ("潜影盒已放进背包（首个空槽）" if "skip shulker box" not in out
+                          else "地图已写入（玩家数据解析失败，潜影盒未写入背包）"))
             say("结构已放入世界：structures/" + name + ".mcstructure")
             say("也可以进游戏用结构方块加载，名称填 " + name)
             return "\n".join(lines)

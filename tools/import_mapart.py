@@ -31,6 +31,15 @@ def find_world(path):
     raise SystemExit("这个目录不是存档（缺少 level.dat）: %s" % path)
 
 
+def game_running():
+    try:
+        r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq Minecraft.Windows.exe"],
+                           capture_output=True, text=True)
+        return "Minecraft.Windows.exe" in (r.stdout or "")
+    except Exception:
+        return False
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("bundle")
@@ -83,10 +92,16 @@ def main():
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     out = ((r.stdout or "") + (r.stderr or "")).strip()
     print(out)
-    if r.returncode != 0 or "done " not in out:
-        raise SystemExit("写地图记录失败（看上面输出）")
+    import re
+    m = re.search(r"done (\d+)/(\d+)", out)
+    written = int(m.group(1)) if m else 0
+    total = int(m.group(2)) if m else len(man)
+    if r.returncode != 0 or not m or written != len(man) or total != len(man):
+        raise SystemExit("写地图记录失败：实际写入 %d/%d（应为 %d）" % (written, total, len(man)))
 
     # 4) 加密并替换
+    if game_running():
+        raise SystemExit("游戏正在运行，请先完全退出游戏再写入存档")
     nc.process_world(dec, enc, decrypt=False)
     live = os.path.join(world, "db")
     backup = os.path.join(work, "db_backup")

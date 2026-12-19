@@ -35,6 +35,15 @@ def run(name, *args):
     return r.returncode, (r.stdout or "") + (r.stderr or "")
 
 
+def game_running():
+    try:
+        r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq Minecraft.Windows.exe"],
+                           capture_output=True, text=True)
+        return "Minecraft.Windows.exe" in (r.stdout or "")
+    except Exception:
+        return False
+
+
 def parse_frames(struct_path):
     code, out = run("structmaps", struct_path)
     # stdout 是 JSON，stderr 是统计
@@ -60,6 +69,8 @@ def decrypt(world, tag):
 
 
 def deploy(dec, world):
+    if game_running():
+        raise SystemExit("游戏正在运行，请先完全退出游戏再写入存档")
     enc = os.path.join(WORK, "imp_enc_" + str(int(time.time())))
     shutil.rmtree(enc, ignore_errors=True)
     nc.process_world(dec, enc, decrypt=False)
@@ -136,7 +147,12 @@ def main():
 
     code, out = run("mapbatch", dec, "file:" + os.path.join(TOOLS, "template.map"), mf, "--rec")
     print(out.strip())
-    if code != 0:
+    import re
+    m = re.search(r"done (\d+)/(\d+)", out)
+    written = int(m.group(1)) if m else 0
+    total = int(m.group(2)) if m else len(entries)
+    if code != 0 or not m or written != len(entries) or total != len(entries):
+        print("写入失败：实际写入 %d/%d（应为 %d）" % (written, total, len(entries)))
         return 1
 
     backup = deploy(dec, a.target)
