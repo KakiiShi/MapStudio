@@ -86,6 +86,9 @@ py -3.13 -m PyInstaller --noconfirm --clean --onefile --windowed `
 - 写入前必须完全退出游戏（LevelDB 独占锁）
 - 结构方块按名字缓存，同名结构改了不会重新读取 → 结构名自动带时间戳
 
+## 致谢
+好友：**奇异墨鱼**
+
 ## License
 
 MIT
